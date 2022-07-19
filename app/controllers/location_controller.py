@@ -53,7 +53,6 @@ def get_location(location_id: str) -> Tuple[dict[str, list], HTTPStatus]:
             for i in r:
                 location['last_known_appointment'] = parser.parse(i["startTimestamp"])
                 location['last_updated'] = datetime.utcnow()
-                appointment_list["appointments"].append(location)
         else:
             location['last_known_appointment'] = None
 
@@ -61,8 +60,6 @@ def get_location(location_id: str) -> Tuple[dict[str, list], HTTPStatus]:
             insert_one_result = locationsdb.update_one({"_id": int(location_id)}, {"$set": location}, upsert=True)
         except Exception as e:
             return {"error": f"could not insert: {e}"}, HTTPStatus.INTERNAL_SERVER_ERROR
-    else:
-        appointment_list["appointments"].append(location)
-
-
+    
+    appointment_list["appointments"].append(location)
     return appointment_list, HTTPStatus.OK
