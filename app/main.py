@@ -1,4 +1,5 @@
 from flask import Flask
+from flask_pymongo import PyMongo
 import app.routes as routes
 
 def create_app() -> Flask:
@@ -12,3 +13,4 @@ def create_app() -> Flask:
     return flask_app
 
 app = create_app()
+pymongo = PyMongo(app)

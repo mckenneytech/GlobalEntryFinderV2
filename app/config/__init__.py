@@ -1,3 +1,4 @@
+import os
 import time
 
 from app.config.application import ApplicationEnvironment
@@ -9,3 +10,7 @@ APP_NAME = env.str("APP_NAME", "globalentryfinder")
 DEBUG = env.bool("FLASK_DEBUG", True)
 VERSION = env.str("RELEASE_VERSION", "")
 ENV = env.enum("ENV_NAME", type=ApplicationEnvironment)
+
+# MongoDB
+MONGO_URI = str(os.getenv('MONGO_URI'))
+MONGODB_NAME = "globalentryfinder"
