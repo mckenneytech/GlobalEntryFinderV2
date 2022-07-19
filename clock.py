@@ -10,8 +10,9 @@ locationsdb = db.get_collection("locations")
 
 sched = BlockingScheduler()
 
-@sched.scheduled_job('interval', minutes=1)
+@sched.scheduled_job('interval', minutes=10)
 def check_for_new_appointments():
+    print("Starting job to check for new appointments")
     cursor = usersdb.find({})
 
     for user in cursor:
