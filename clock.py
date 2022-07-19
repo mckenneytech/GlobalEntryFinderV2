@@ -1,6 +1,10 @@
+import os
+
+import requests
 from apscheduler.schedulers.blocking import BlockingScheduler
 from pymongo import MongoClient
-import requests
+from twilio.rest import Client
+
 from app import config
 
 client = MongoClient(config.MONGO_URI)
@@ -10,7 +14,26 @@ locationsdb = db.get_collection("locations")
 
 sched = BlockingScheduler()
 
-@sched.scheduled_job('interval', minutes=10)
+account_sid = config.TWILIO_ACCOUNT_SID
+auth_token = config.TWILIO_AUTH_TOKEN
+client = Client(account_sid, auth_token)
+
+def notify_by_phone(
+    phone_number: str,
+    location_name: str,
+    appt_time: str,
+):
+    print(f"Notifying {phone_number} that appointment is available at {location_name} on {appt_time}")
+    message = client.messages \
+    .create(
+         body=f'Appt available at {location_name} on {appt_time}',
+         from_=config.TWILIO_PHONE_NUMBER,
+         to=f'+1{phone_number}'
+     )
+    return message.sid
+
+
+@sched.scheduled_job('interval', minutes=5)
 def check_for_new_appointments():
     print("Starting job to check for new appointments")
     cursor = usersdb.find({})
@@ -19,6 +42,7 @@ def check_for_new_appointments():
         for location_id in user['locations']:
             r = requests.request(method="GET", url=f"{config.HOST}/v2/locations/{location_id}").json()
             if len(r["appointments"]) > 0 and r["appointments"][0]["last_known_appointment"]:
-                print(f"Notifying {user['phone_number']} that appointment is available at {r['appointments'][0]['name']} on {r['appointments'][0]['last_known_appointment']}")
+                message_sid = notify_by_phone(user['phone_number'], r['appointments'][0]['name'], r['appointments'][0]['last_known_appointment'])
+                print(f"Sent text: {message_sid}")
 
 sched.start()

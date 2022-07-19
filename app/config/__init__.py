@@ -13,3 +13,8 @@ HOST = str(os.getenv('HOST'))
 # MongoDB
 MONGO_URI = str(os.getenv('MONGO_URI'))
 MONGODB_NAME = "globalentryfinder"
+
+# Twilio
+TWILIO_ACCOUNT_SID = str(os.environ['TWILIO_ACCOUNT_SID'])
+TWILIO_AUTH_TOKEN = str(os.environ['TWILIO_AUTH_TOKEN'])
+TWILIO_PHONE_NUMBER = str(os.environ['TWILIO_PHONE_NUMBER'])
