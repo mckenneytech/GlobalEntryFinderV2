@@ -1,9 +1,9 @@
-import os
-
+from datetime import datetime, timezone
 import requests
 from apscheduler.schedulers.blocking import BlockingScheduler
 from pymongo import MongoClient
 from twilio.rest import Client
+from dateutil import tz, parser
 
 from app import config
 
@@ -24,8 +24,7 @@ def notify_by_phone(
     appt_time: str,
 ):
     print(f"Notifying {phone_number} that appointment is available at {location_name} on {appt_time}")
-    message = client.messages \
-    .create(
+    message = client.messages.create(
          body=f'Appt available at {location_name} on {appt_time}',
          from_=config.TWILIO_PHONE_NUMBER,
          to=f'+1{phone_number}'
@@ -42,7 +41,12 @@ def check_for_new_appointments():
         for location_id in user['locations']:
             r = requests.request(method="GET", url=f"{config.HOST}/v2/locations/{location_id}").json()
             if len(r["appointments"]) > 0 and r["appointments"][0]["last_known_appointment"]:
-                message_sid = notify_by_phone(user['phone_number'], r['appointments'][0]['name'], r['appointments'][0]['last_known_appointment'])
+                message_sid = notify_by_phone(
+                    user['phone_number'], 
+                    r['appointments'][0]['name'], 
+                    r['appointments'][0]['last_known_appointment'].rstrip(" GMT")
+                )
                 print(f"Sent text: {message_sid}")
+            print(f"Done checking")
 
 sched.start()
