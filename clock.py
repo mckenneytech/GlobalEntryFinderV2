@@ -18,6 +18,8 @@ account_sid = config.TWILIO_ACCOUNT_SID
 auth_token = config.TWILIO_AUTH_TOKEN
 client = Client(account_sid, auth_token)
 
+clock_interval = config.CLOCK_INTERVAL_IN_MINUTES
+
 def notify_by_phone(
     phone_number: str,
     location_name: str,
@@ -32,7 +34,7 @@ def notify_by_phone(
     return message.sid
 
 
-@sched.scheduled_job('interval', minutes=5)
+@sched.scheduled_job('interval', minutes=clock_interval)
 def check_for_new_appointments():
     print("Starting job to check for new appointments")
     cursor = usersdb.find({})
