@@ -43,7 +43,7 @@ def check_for_new_appointments():
         for location_id in user['locations']:
             r = requests.request(method="GET", url=f"{config.HOST}/v2/locations/{location_id}").json()
             if len(r["appointments"]) > 0 and r["appointments"][0]["last_known_appointment"]:
-                new_appt = parser.parse(r["appointments"][0]["last_known_appointment"])
+                new_appt = parser.parse(r["appointments"][0]["last_known_appointment"], ignoretz=True)
                 no_later_than = user.get('no_later_than')
                 print(f"Checking for appointments no later than {no_later_than}")
                 if not no_later_than or new_appt <= no_later_than:
