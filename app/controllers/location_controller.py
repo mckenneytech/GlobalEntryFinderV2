@@ -28,7 +28,7 @@ def get_all_locations() -> Tuple[dict, HTTPStatus]:
             None,
         )
         locations.append(location)
-        if not locationsdb.find_one({"id": raw_location['id']}):
+        if not locationsdb.find_one({"_id": raw_location['id']}):
             try:
                 insert_one_result = locationsdb.insert_one(location.__dict__)
             except Exception as e:
