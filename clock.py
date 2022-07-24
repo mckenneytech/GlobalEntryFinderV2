@@ -54,4 +54,5 @@ def check_for_new_appointments():
                     )
                     print(f"Sent text: {message_sid}")
             print(f"Done checking")
-#sched.start()
+
+sched.start()
