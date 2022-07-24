@@ -42,7 +42,7 @@ def get_all_locations() -> Tuple[dict, HTTPStatus]:
 def get_location(location_id: str) -> Tuple[dict[str, list], HTTPStatus]:
     location = locationsdb.find_one({"_id": int(location_id)})
     appointment_list = {"appointments": []}
-    if not location['last_updated'] or location['last_updated'].replace(tzinfo=timezone.utc) < datetime.now(timezone.utc) - timedelta(minutes=3):
+    if not location['last_updated'] or location['last_updated'].replace(tzinfo=timezone.utc) < datetime.now(timezone.utc) - timedelta(minutes=config.DB_CACHE_EXPIRY_IN_MINUTES):
         r = requests.request(
             method="GET", 
             url=f"https://ttp.cbp.dhs.gov/schedulerapi/slots?orderBy=soonest&limit=1&locationId={location_id}&minimum=1"

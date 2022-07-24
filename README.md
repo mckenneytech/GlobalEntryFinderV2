@@ -7,6 +7,7 @@ This service watches the enrollment centers you choose and texts you when an app
 
 - **API** (`app/`): a Flask app that stores users and enrollment centers in MongoDB and looks up the next
   open appointment from the Trusted Traveler Program scheduler.
+  Results are cached for a few minutes so several users watching one location don't each trigger a request.
 - **Clock** (`clock.py`): a scheduled job that checks each user's locations and sends a text through Twilio.
   Users can set a latest date, so they only hear about appointments that are early enough to matter.
 
