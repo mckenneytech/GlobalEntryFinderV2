@@ -10,6 +10,7 @@ class User:
     phone_number: str
     locations: List[int]
     subsciption_type: Optional[SubscriptionType] = None
+    no_later_than: Optional[datetime] = None
 
 UserSchema = class_schema(User)
 

@@ -1,20 +1,20 @@
 from http import HTTPStatus
+import json
 import os
-from typing import Any, Dict, Tuple
+from typing import Any, Dict, Tuple, Union
 import bson
 
 from pymongo import MongoClient
 from app import config
-from app.constants import SubscriptionType
 from app.models import User, UserSchema
 
-from flask import request
+from flask import abort, request
 
 client = MongoClient(config.MONGO_URI)
 db = client.get_database(config.MONGODB_NAME)
 usersdb = db.get_collection("users")
 
-def add_user() -> Tuple[str, HTTPStatus]:
+def add_user() -> Tuple[dict, HTTPStatus]:
     request_data: Dict[str, Any] = request.json or {}
     user: User = UserSchema().load(request_data)
     
@@ -23,9 +23,11 @@ def add_user() -> Tuple[str, HTTPStatus]:
     except Exception as e:
         return {"error": f"could not insert: {e}"}, HTTPStatus.INTERNAL_SERVER_ERROR
     
-    return f"{insert_result.inserted_id}", HTTPStatus.CREATED
+    return {"user_id": f"{insert_result.inserted_id}"}, HTTPStatus.CREATED
 
-def get_user(user_id: str) -> Tuple[User, HTTPStatus]:
-    print("getting user")
-    user = User(int(user_id), "", "", [], SubscriptionType.LIFETIME)
-    return {"user": UserSchema().dump(user)}, HTTPStatus.OK
+def get_user(user_id: str) -> Tuple[dict, HTTPStatus]:
+    user = usersdb.find_one({"_id": bson.ObjectId(user_id)})
+
+    if not user:
+        abort(404)
+    return json.dumps(user, default=str), HTTPStatus.OK

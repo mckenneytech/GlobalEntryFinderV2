@@ -41,12 +41,14 @@ def check_for_new_appointments():
         for location_id in user['locations']:
             r = requests.request(method="GET", url=f"{config.HOST}/v2/locations/{location_id}").json()
             if len(r["appointments"]) > 0 and r["appointments"][0]["last_known_appointment"]:
-                message_sid = notify_by_phone(
-                    user['phone_number'], 
-                    r['appointments'][0]['name'], 
-                    r['appointments'][0]['last_known_appointment'].rstrip(" GMT")
-                )
-                print(f"Sent text: {message_sid}")
+                new_appt = parser.parse(r["appointments"][0]["last_known_appointment"])
+                no_later_than = user.get('no_later_than')
+                if not no_later_than or new_appt <= parser.parse(no_later_than):
+                    message_sid = notify_by_phone(
+                        user['phone_number'], 
+                        r['appointments'][0]['name'], 
+                        r['appointments'][0]['last_known_appointment'].rstrip(" GMT")
+                    )
+                    print(f"Sent text: {message_sid}")
             print(f"Done checking")
-
-sched.start()
+#sched.start()
