@@ -1,11 +1,12 @@
 from http import HTTPStatus
 import json
 import os
-from typing import Any, Dict, Tuple, Union
+from typing import Any, Dict, Tuple
 import bson
 
 from pymongo import MongoClient
 from app import config
+from app.controllers.phone_controller import notify_new_user
 from app.models import User, UserSchema
 
 from flask import abort, request
@@ -22,7 +23,8 @@ def add_user() -> Tuple[dict, HTTPStatus]:
         insert_result = usersdb.insert_one(user.__dict__)
     except Exception as e:
         return {"error": f"could not insert: {e}"}, HTTPStatus.INTERNAL_SERVER_ERROR
-    
+
+    notify_new_user(user)
     return {"user_id": f"{insert_result.inserted_id}"}, HTTPStatus.CREATED
 
 def get_user(user_id: str) -> Tuple[dict, HTTPStatus]:
