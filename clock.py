@@ -22,6 +22,8 @@ def check_for_new_appointments():
     cursor = usersdb.find({})
 
     for user in cursor:
+        if not user['enabled']:
+            continue
         for location_id in user['locations']:
             r = requests.request(method="GET", url=f"{config.HOST}/v2/locations/{location_id}").json()
             if len(r["appointments"]) > 0 and r["appointments"][0]["last_known_appointment"]:
