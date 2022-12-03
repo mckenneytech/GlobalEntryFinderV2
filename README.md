@@ -32,6 +32,8 @@ python clock.py                   # the scheduler, in a second terminal
 
 Load the enrollment centers once with `GET /v2/locations/` before looking one up.
 
+Texts are only sent when `ENABLE_SMS=True`. Otherwise they're just logged.
+
 ## Deployment
 
 The `Procfile` runs the API and the clock as two Heroku processes. Set `HOST` to the API's URL so the clock
