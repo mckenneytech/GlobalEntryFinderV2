@@ -7,7 +7,7 @@ import bson
 from pymongo import MongoClient
 from app import config
 from app.controllers.phone_controller import notify_new_user
-from app.models import User, UserSchema
+from app.models import UserRequest, UserRequestSchema
 
 from flask import abort, request
 
@@ -17,7 +17,7 @@ usersdb = db.get_collection("users")
 
 def add_user() -> Tuple[dict, HTTPStatus]:
     request_data: Dict[str, Any] = request.json or {}
-    user: User = UserSchema().load(request_data)
+    user: UserRequest = UserRequestSchema().load(request_data)
     
     try:
         insert_result = usersdb.insert_one(user.__dict__)

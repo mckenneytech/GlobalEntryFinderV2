@@ -10,6 +10,7 @@ from app.constants import SubscriptionType
 
 @dataclass
 class User:
+    _id: str
     email: str
     phone_number: str
     locations: List[int]
@@ -40,6 +41,20 @@ class User:
         return data
 
 UserSchema = class_schema(User)
+
+
+@dataclass
+class UserRequest:
+    email: str
+    phone_number: str
+    locations: List[int]
+    subsciption_type: Optional[SubscriptionType] = None
+    no_later_than: Optional[datetime] = None
+    last_notified_datetime: Optional[datetime] = None
+    enabled: bool = True
+
+UserRequestSchema = class_schema(UserRequest)
+
 
 @dataclass
 class Location:
